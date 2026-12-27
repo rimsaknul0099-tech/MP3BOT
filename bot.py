@@ -56,6 +56,10 @@ def download_mp3(url: str, folder: str):
             {"key": "FFmpegMetadata"},
         ],
     }
+    secret = "/etc/secrets/cookies.txt"
+    if os.path.exists(secret):
+        opts["cookiefile"] = shutil.copy(secret, folder)
+    
     with YoutubeDL(opts) as ydl:
         info = ydl.extract_info(url, download=False)
         if info.get("is_live"):
