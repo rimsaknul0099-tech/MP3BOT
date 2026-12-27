@@ -1,5 +1,9 @@
+
 """Telegram bot: ទម្លាក់ link YouTube -> ទទួលបាន MP3 128kbps"""
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 import asyncio
+
 import logging
 import os
 import re
@@ -104,6 +108,19 @@ async def handle_link(update: Update, context: ContextTypes.DEFAULT_TYPE):
         log.exception("Failed: %s", url)
         await status.edit_text("❌ មានបញ្ហា មិនអាចទាញយកបានទេ។ សូមសាកល្បងម្តងទៀត។")
 
+class Health(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"OK")
+
+    def do_HEAD(self):
+        self.send_response(200)
+        self.end_headers()
+
+def run_web():
+    port = int(os.getenv("PORT", "10000"))
+    HTTPServer(("0.0.0.0", port), Health).serve_forever()
 
 def main():
     if not BOT_TOKEN:
@@ -123,7 +140,8 @@ def main():
     app.add_handler(CommandHandler("start", start))
     app.add_handler(MessageHandler((filters.TEXT | filters.CAPTION) & ~filters.COMMAND, handle_link))
     log.info("Bot កំពុងដំណើរការ...")
-    app.run_polling()
+    threading.Thread(target=run_web, daemon=True).start()
+    app.run_polling()    
 
 
 if __name__ == "__main__":

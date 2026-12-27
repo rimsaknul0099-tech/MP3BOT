@@ -1,2 +1,5 @@
 python-telegram-bot>=21.0
 yt-dlp[default]
+python-telegram-bot>=21.0
+yt-dlp[default,deno]
+python-dotenv
